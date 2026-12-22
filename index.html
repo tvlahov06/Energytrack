@@ -1261,6 +1261,8 @@ async function autoSyncFromGitHub(){
       const json=JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
       const changed=mergeGHData(json);
       if(changed){saveLS();refreshUI();toast('☁️ Podaci ažurirani s GitHuba');}
+    } else {
+      toast('⚠️ GitHub nedostupan ('+r.status+') - provjeri token','w');
     }
   }catch(e){console.warn('Auto-sync greška:',e);}
   if(btn)btn.textContent='☁️';
@@ -1288,7 +1290,7 @@ async function syncToGitHub(){
       body:JSON.stringify({message:`EnergyTrack: sync ${new Date().toISOString().slice(0,16).replace('T',' ')}`,content:payload,sha:sha||undefined})
     });
     if(pr.ok){refreshUI();toast('☁️ Sinkronizirano');}
-    else toast('❌ Greška pri sinkronizaciji','e');
+    else toast('❌ Greška pri sinkronizaciji ('+pr.status+')','e');
   }catch{toast('❌ Mrežna greška','e');}
   btn.textContent='☁️';
 }

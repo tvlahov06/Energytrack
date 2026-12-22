@@ -1,4 +1,4 @@
-const CACHE = 'energytrack-v1';
+const CACHE = 'energytrack-v2';
 const BASE = '/Energytrack/';
 const ASSETS = [
   BASE,
@@ -23,17 +23,19 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // Nikad ne diraj vanjske pozive (GitHub API, fontovi, CDN) - uvijek direktno na mrežu
+  if (url.origin !== self.location.origin) return;
+  // Network-first: uvijek probaj dohvatiti najnoviju verziju, keš je samo za offline
   e.respondWith(
-    caches.match(e.request).then(cached => {
-      const network = fetch(e.request).then(res => {
-        if (res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, clone));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || network;
-    })
+    fetch(req).then(res => {
+      if (res.ok) {
+        const clone = res.clone();
+        caches.open(CACHE).then(c => c.put(req, clone));
+      }
+      return res;
+    }).catch(() => caches.match(req))
   );
 });
